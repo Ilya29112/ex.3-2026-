@@ -11,7 +11,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class FactoryStatsCommand extends Command
 {
     protected static $defaultName = 'app:factory:stats';
-    private $entityManager;
+
+    private EntityManagerInterface $entityManager;
 
     public function __construct(EntityManagerInterface $entityManager)
     {
@@ -28,21 +29,21 @@ class FactoryStatsCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        $conn = $this->entityManager->getConnection();
+        $connection = $this->entityManager->getConnection();
         $sql = "
             SELECT 
-                f.name as factory_name,
-                COALESCE(SUM(c.price), 0) as total_price,
-                COUNT(c.id) as cars_count,
-                COALESCE(AVG(c.price), 0) as average_price
+                f.name as factoryName,
+                COALESCE(SUM(c.price), 0) as totalPrice,
+                COUNT(c.id) as carsCount,
+                COALESCE(AVG(c.price), 0) as averagePrice
             FROM factory f
             LEFT JOIN car c ON f.id = c.factory_id
             GROUP BY f.id, f.name
             ORDER BY f.name
         ";
-        
-        $stmt = $conn->executeQuery($sql);
-        $factories = $stmt->fetchAllAssociative();
+
+        $statement = $connection->executeQuery($sql);
+        $factories = $statement->fetchAllAssociative();
 
         $io->title('СТАТИСТИКА ПО ЗАВОДАМ');
 
@@ -51,39 +52,43 @@ class FactoryStatsCommand extends Command
 
         foreach ($factories as $factory) {
             $rows[] = [
-                $factory['factory_name'],
-                number_format($factory['total_price'], 2, '.', ' '),
-                $factory['cars_count'],
-                number_format($factory['average_price'], 2, '.', ' ')
+                $factory['factoryName'],
+                number_format($factory['totalPrice'], 2, '.', ' '),
+                $factory['carsCount'],
+                number_format($factory['averagePrice'], 2, '.', ' ')
             ];
         }
 
         $io->table($headers, $rows);
 
-        $sql_total = "
+        $sqlTotal = "
             SELECT 
-                COALESCE(SUM(c.price), 0) as total_sum,
-                COUNT(c.id) as total_count,
-                COALESCE(AVG(c.price), 0) as total_avg
+                COALESCE(SUM(c.price), 0) as totalSum,
+                COUNT(c.id) as totalCount,
+                COALESCE(AVG(c.price), 0) as totalAverage
             FROM factory f
             LEFT JOIN car c ON f.id = c.factory_id
         ";
-        
-        $stmt_total = $conn->executeQuery($sql_total);
-        $total = $stmt_total->fetchAssociative();
+
+        $statementTotal = $connection->executeQuery($sqlTotal);
+        $total = $statementTotal->fetchAssociative();
 
         $io->section('ОБЩАЯ СТАТИСТИКА');
-        $io->text([
-            'Общая стоимость всех машин: ' . number_format($total['total_sum'], 2, '.', ' ') . ' руб',
-            'Всего машин: ' . $total['total_count'],
-            'Средняя цена по всем заводам: ' . number_format($total['total_avg'], 2, '.', ' ') . ' руб',
+        $io->listing([
+            'Общая стоимость: ' . number_format($total['totalSum'], 2, '.', ' ') . ' руб',
+            'Всего машин: ' . $total['totalCount'],
+            'Средняя цена: ' . number_format($total['totalAverage'], 2, '.', ' ') . ' руб',
         ]);
 
-        $answer = $io->ask('Нажмите Enter для продолжения', 'Продолжить');
-        
-        if ($answer) {
-            $io->text('Команда выполнена');
+        $io->text('Обработка завершена');
+        $io->progressStart(3);
+
+        for ($i = 0; $i < 3; $i++) {
+            usleep(100000);
+            $io->progressAdvance();
         }
+
+        $io->progressFinish();
 
         return Command::SUCCESS;
     }

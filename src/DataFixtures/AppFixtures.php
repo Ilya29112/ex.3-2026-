@@ -11,6 +11,7 @@ class AppFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
+        // Создаем заводы
         $factory1 = new Factory();
         $factory1->setName('АвтоВАЗ');
         $manager->persist($factory1);
@@ -27,22 +28,42 @@ class AppFixtures extends Fixture
         $factory4->setName('Пустой завод');
         $manager->persist($factory4);
 
-        $cars = [
-            ['Lada Vesta', 1200000, $factory1],
-            ['Lada Granta', 800000, $factory1],
-            ['Lada Niva', 950000, $factory1],
-            ['Gazelle Next', 2100000, $factory2],
-            ['Sobol', 1800000, $factory2],
-            ['KamAZ 54901', 8500000, $factory3],
-        ];
+        // Создаем машины
+        $car1 = new Car();
+        $car1->setName('Lada Vesta');
+        $car1->setPrice(1200000);
+        $car1->setFactory($factory1);
+        $manager->persist($car1);
 
-        foreach ($cars as $carData) {
-            $car = new Car();
-            $car->setName($carData[0]);
-            $car->setPrice($carData[1]);
-            $car->setFactory($carData[2]);
-            $manager->persist($car);
-        }
+        $car2 = new Car();
+        $car2->setName('Lada Granta');
+        $car2->setPrice(800000);
+        $car2->setFactory($factory1);
+        $manager->persist($car2);
+
+        $car3 = new Car();
+        $car3->setName('Lada Niva');
+        $car3->setPrice(950000);
+        $car3->setFactory($factory1);
+        $manager->persist($car3);
+
+        $car4 = new Car();
+        $car4->setName('Gazelle Next');
+        $car4->setPrice(2100000);
+        $car4->setFactory($factory2);
+        $manager->persist($car4);
+
+        $car5 = new Car();
+        $car5->setName('Sobol');
+        $car5->setPrice(1800000);
+        $car5->setFactory($factory2);
+        $manager->persist($car5);
+
+        $car6 = new Car();
+        $car6->setName('KamAZ 54901');
+        $car6->setPrice(8500000);
+        $car6->setFactory($factory3);
+        $manager->persist($car6);
 
         $manager->flush();
     }
